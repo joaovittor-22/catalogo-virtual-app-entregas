@@ -124,18 +124,19 @@ class _CorridaPageState extends State<CorridaPage> {
   /// RF-E08: sempre confirma, com a observacao opcional para a loja. Longe
   /// do endereco (ou sem GPS), o aviso pede para conferir antes.
   Future<void> _concluir({required bool longe}) async {
-    final observacao = await showDialog<String>(
+    final conclusao = await showDialog<Conclusao>(
       context: context,
       builder: (_) => DialogoDeConclusao(
         numero: _c.corrida.numero,
         clienteNome: _c.corrida.clienteNome,
         longe: longe,
         distanciaM: _c.distanciaAoDestinoM,
+        exigeCodigo: _c.corrida.exigeCodigo,
       ),
     );
-    if (observacao == null || !mounted) return;
+    if (conclusao == null || !mounted) return;
     await _executar(
-      () => _c.concluir(observacao: observacao),
+      () => _c.concluir(observacao: conclusao.observacao, codigo: conclusao.codigo),
       'Entrega concluída. Escolha a próxima.',
     );
   }

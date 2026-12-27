@@ -111,12 +111,13 @@ class CorridaController extends ChangeNotifier {
   /// hora em que aconteceu e o entregador segue para a proxima (RF-E12). So
   /// uma recusa da API (a loja encerrou antes, por exemplo) mantem a corrida
   /// aberta, com o motivo.
-  Future<void> concluir({String? observacao}) => _encerrar(() async {
+  Future<void> concluir({String? observacao, String? codigo}) => _encerrar(() async {
     // As ultimas posicoes vao antes, enquanto ainda ha corrida para recebe-las.
     if (api.conectado.value) await rastreador.enviar();
     final posicao = rastreio.posicao?.ponto;
     return _acao(TipoAcao.concluir, {
       if (observacao != null && observacao.trim().isNotEmpty) 'observacao': observacao.trim(),
+      'codigo': ?codigo,
       if (posicao != null) 'latitude': posicao.latitude,
       if (posicao != null) 'longitude': posicao.longitude,
     });

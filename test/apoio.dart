@@ -164,10 +164,12 @@ Map<String, dynamic> corridaJson({
   String status = 'em_rota',
   double? latitude = -16.68,
   double? longitude = -49.25,
+  bool exigeCodigo = false,
 }) => {
   'id': 3,
   'status': status,
   'pedidoId': 9,
+  'exigeCodigo': exigeCodigo,
   'numero': 'K7M2P9',
   'clienteNome': 'Joao Cliente',
   'clienteTelefone': status == 'em_rota' ? '62977776666' : null,

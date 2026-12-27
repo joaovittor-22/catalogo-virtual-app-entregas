@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 
 import '../core/formato.dart';
 import '../core/tema.dart';
@@ -106,9 +107,12 @@ class _DialogoDeMotivoState extends State<DialogoDeMotivo> {
   }
 }
 
-/// RF-E08: confirma a conclusao, com uma observacao opcional para a loja.
-/// Devolve nulo quando o entregador desiste; senao, a observacao (vazia se
-/// nao escreveu nada).
+/// O que o entregador informou ao concluir. O codigo so vem quando a loja exige.
+typedef Conclusao = ({String observacao, String? codigo});
+
+/// RF-E08: confirma a conclusao, com uma observacao opcional para a loja e, se
+/// ela exige, o codigo que o cliente recebeu. Devolve nulo quando o entregador
+/// desiste.
 class DialogoDeConclusao extends StatefulWidget {
   const DialogoDeConclusao({
     super.key,
@@ -116,7 +120,10 @@ class DialogoDeConclusao extends StatefulWidget {
     required this.clienteNome,
     required this.longe,
     this.distanciaM,
+    this.exigeCodigo = false,
   });
+
+  static const digitosDoCodigo = 4;
 
   final String numero;
   final String clienteNome;
@@ -124,6 +131,7 @@ class DialogoDeConclusao extends StatefulWidget {
   /// Fora do raio de chegada (ou sem GPS): pede para conferir antes.
   final bool longe;
   final double? distanciaM;
+  final bool exigeCodigo;
 
   static const sugestoes = [
     'Entregue na portaria',
@@ -137,9 +145,20 @@ class DialogoDeConclusao extends StatefulWidget {
 
 class _DialogoDeConclusaoState extends State<DialogoDeConclusao> {
   final _campo = TextEditingController();
+  final _codigo = TextEditingController();
+
+  bool get _pronto =>
+      !widget.exigeCodigo || _codigo.text.length == DialogoDeConclusao.digitosDoCodigo;
+
+  @override
+  void initState() {
+    super.initState();
+    _codigo.addListener(() => setState(() {}));
+  }
 
   @override
   void dispose() {
+    _codigo.dispose();
     _campo.dispose();
     super.dispose();
   }
@@ -163,6 +182,29 @@ class _DialogoDeConclusaoState extends State<DialogoDeConclusao> {
                   : 'Você ainda está a ${distancia(distanciaM)} do endereço. '
                         'Conclua só se o pedido já foi entregue.',
             ),
+            if (widget.exigeCodigo) ...[
+              const SizedBox(height: 16),
+              TextField(
+                key: const Key('codigo'),
+                controller: _codigo,
+                autofocus: true,
+                keyboardType: TextInputType.number,
+                textAlign: TextAlign.center,
+                maxLength: DialogoDeConclusao.digitosDoCodigo,
+                inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+                style: const TextStyle(
+                  fontSize: 28,
+                  letterSpacing: 12,
+                  fontWeight: FontWeight.w700,
+                ),
+                decoration: const InputDecoration(
+                  labelText: 'Código de entrega',
+                  helperText: 'Peça ao cliente: ele vê os 4 números no link do pedido.',
+                  helperMaxLines: 2,
+                  counterText: '',
+                ),
+              ),
+            ],
             const SizedBox(height: 12),
             _Sugestoes(opcoes: DialogoDeConclusao.sugestoes, campo: _campo),
             const SizedBox(height: 8),
@@ -187,7 +229,12 @@ class _DialogoDeConclusaoState extends State<DialogoDeConclusao> {
             minimumSize: const Size(120, 48),
             backgroundColor: widget.longe ? null : Cores.sucesso,
           ),
-          onPressed: () => Navigator.pop(context, _campo.text.trim()),
+          onPressed: _pronto
+              ? () => Navigator.pop(context, (
+                  observacao: _campo.text.trim(),
+                  codigo: widget.exigeCodigo ? _codigo.text : null,
+                ))
+              : null,
           child: Text(widget.longe ? 'Já entreguei' : 'Concluir'),
         ),
       ],

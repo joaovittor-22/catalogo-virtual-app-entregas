@@ -304,12 +304,12 @@ void main() {
     late CorridaController controller;
     String? mensagemAoSair;
 
-    Future<void> abrir(WidgetTester tester) async {
+    Future<void> abrir(WidgetTester tester, {bool exigeCodigo = false}) async {
       controller = CorridaController(
         api: api.cliente,
         localizacao: localizacao,
         rotas: rotasFalsas(const [], fora: true),
-        corrida: Corrida.fromJson(corridaJson()),
+        corrida: Corrida.fromJson(corridaJson(exigeCodigo: exigeCodigo)),
       );
       mensagemAoSair = null;
       await tester.pumpWidget(
@@ -342,6 +342,46 @@ void main() {
           return (200, corridaJson());
         };
       localizacao = LocalizacaoFalsa();
+    });
+
+    testWidgets('com o codigo exigido, so conclui com os 4 numeros e deixa corrigir', (
+      tester,
+    ) async {
+      var tentativas = 0;
+      api.responder = (c) {
+        if (c.caminho.endsWith('/concluir')) {
+          return ++tentativas == 1
+              ? (422, {'message': 'Codigo de entrega errado.'})
+              : (200, corridaJson(status: 'entregue'));
+        }
+        return (200, corridaJson(exigeCodigo: true));
+      };
+      await abrir(tester, exigeCodigo: true);
+      await tester.tap(find.byKey(const Key('concluir-longe')));
+      await _assentar(tester);
+
+      FilledButton botao() => tester.widget(find.widgetWithText(FilledButton, 'Já entreguei'));
+      expect(botao().onPressed, isNull);
+      await tester.enterText(find.byKey(const Key('codigo')), '12a3');
+      await tester.pump();
+      expect(botao().onPressed, isNull);
+      await tester.enterText(find.byKey(const Key('codigo')), '1234');
+      await tester.pump();
+      await tester.tap(find.text('Já entreguei'));
+      await _assentar(tester);
+
+      // Recusado: avisa e a corrida continua aberta para tentar de novo.
+      expect(find.textContaining('Codigo de entrega errado'), findsOneWidget);
+      expect(controller.corrida.emRota, isTrue);
+
+      await tester.tap(find.byKey(const Key('concluir-longe')));
+      await _assentar(tester);
+      await tester.enterText(find.byKey(const Key('codigo')), '4821');
+      await tester.pump();
+      await tester.tap(find.text('Já entreguei'));
+      await _assentar(tester);
+      expect(api.para('/concluir').last.corpo['codigo'], '4821');
+      expect(controller.corrida.status, 'entregue');
     });
 
     testWidgets('mostra o pedido e so libera "Concluir entrega" perto do destino', (tester) async {

@@ -42,6 +42,7 @@ class Corrida {
     this.observacao,
     this.temComprovante = false,
     this.comprovanteEm,
+    this.exigeCodigo = false,
   });
 
   final int id;
@@ -71,6 +72,9 @@ class Corrida {
   final bool temComprovante;
   final DateTime? comprovanteEm;
 
+  /// A loja so aceita a conclusao com o codigo que o cliente recebeu.
+  final bool exigeCodigo;
+
   bool get emRota => status == 'em_rota';
 
   factory Corrida.fromJson(Map<String, dynamic> json) {
@@ -96,6 +100,7 @@ class Corrida {
       raioChegadaM: _numero(json['raioChegadaM']) ?? 150,
       temComprovante: json['temComprovante'] as bool? ?? false,
       comprovanteEm: DateTime.tryParse(json['comprovanteEm'] as String? ?? ''),
+      exigeCodigo: json['exigeCodigo'] as bool? ?? false,
     );
   }
 }
