@@ -249,7 +249,7 @@ Estes Termos explicam como o app funciona e como os seus dados pessoais são tra
 - Cada empresa parceira tem um cadastro seu, separado das outras.
 
 ## 2. De quem é a responsabilidade pelos seus dados
-**A Empresa parceira em que você entra é a responsável pelos seus dados pessoais.** O Bora Nerd Catálogo Virtual os trata em nome dela.
+**A Empresa parceira em que você entra é a responsável pelos seus dados pessoais.** O Pediu Mercado os trata em nome dela.
 
 ## 3. Aceitar, ou remover os seus dados
 - No primeiro acesso, marque que leu e aceita estes Termos na tela de entrada. Sem marcar, você não entra.
