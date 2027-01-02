@@ -32,6 +32,8 @@ String pagamento(String? tipo) {
       return 'Cartão de crédito';
     case 'debito':
       return 'Cartão de débito';
+    case 'voucher':
+      return 'Voucher (Cartão alimentação)';
     case 'dinheiro':
       return 'Dinheiro';
     default:

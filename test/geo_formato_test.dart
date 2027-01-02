@@ -61,6 +61,7 @@ void main() {
     expect(duracao(540), '9 min');
     expect(duracao(4500), '1 h 15 min');
     expect(pagamento('dinheiro'), 'Dinheiro');
+    expect(pagamento('voucher'), 'Voucher (Cartão alimentação)');
     expect(telefoneInternacional('(62) 98888-7777'), '5562988887777');
     expect(telefoneInternacional('5562988887777'), '5562988887777');
   });
